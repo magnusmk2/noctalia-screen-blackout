@@ -1,13 +1,38 @@
 id = "magnus/screen-blackout"
 name = "Screen Blackout"
-version = "1.4.14"
-plugin_api = 34
+version = "2.0.0"
+plugin_api = 43
 author = "magnus"
 license = "MIT"
-dependencies = ["python3", "sleep"]
-tags = ["bar", "panel", "utility", "hyprland"]
-icon = "monitor"
-description = "Black out selected Hyprland displays from a monitor map, with input shielding and cursor hiding."
+dependencies = ["sleep"]
+tags = ["bar", "panel", "utility"]
+icon = "device-desktop-off"
+description = "Black out chosen monitors from a map of your screens, with input shielding and cursor hiding."
+
+[[setting]]
+key = "open_on_hover"
+type = "bool"
+label_key = "settings.open_on_hover.label"
+description_key = "settings.open_on_hover.description"
+default = true
+
+[[setting]]
+key = "hide_cursor"
+type = "bool"
+label_key = "settings.hide_cursor.label"
+description_key = "settings.hide_cursor.description"
+default = true
+
+[[setting]]
+key = "double_click_restore"
+type = "bool"
+label_key = "settings.double_click_restore.label"
+description_key = "settings.double_click_restore.description"
+default = false
+
+[[service]]
+id = "service"
+entry = "service.luau"
 
 [[widget]]
 id = "toggle"
@@ -17,9 +42,82 @@ hover_highlight = false
 [[panel]]
 id = "picker"
 entry = "panel.luau"
-width = 360
-height = 300
+width = 340
+height = "content"
+max_height = 360
 placement = "floating"
 position = "auto"
 open_near_click = true
 layer = "overlay"
+
+[[layer]]
+id = "s1"
+entry = "layer.luau"
+layer = "top"
+anchors = ["top", "bottom", "left", "right"]
+exclusive_zone = -1
+keyboard = "none"
+click_through = false
+
+[[layer]]
+id = "s2"
+entry = "layer.luau"
+layer = "top"
+anchors = ["top", "bottom", "left", "right"]
+exclusive_zone = -1
+keyboard = "none"
+click_through = false
+
+[[layer]]
+id = "s3"
+entry = "layer.luau"
+layer = "top"
+anchors = ["top", "bottom", "left", "right"]
+exclusive_zone = -1
+keyboard = "none"
+click_through = false
+
+[[layer]]
+id = "s4"
+entry = "layer.luau"
+layer = "top"
+anchors = ["top", "bottom", "left", "right"]
+exclusive_zone = -1
+keyboard = "none"
+click_through = false
+
+[[layer]]
+id = "s5"
+entry = "layer.luau"
+layer = "top"
+anchors = ["top", "bottom", "left", "right"]
+exclusive_zone = -1
+keyboard = "none"
+click_through = false
+
+[[layer]]
+id = "s6"
+entry = "layer.luau"
+layer = "top"
+anchors = ["top", "bottom", "left", "right"]
+exclusive_zone = -1
+keyboard = "none"
+click_through = false
+
+[[layer]]
+id = "s7"
+entry = "layer.luau"
+layer = "top"
+anchors = ["top", "bottom", "left", "right"]
+exclusive_zone = -1
+keyboard = "none"
+click_through = false
+
+[[layer]]
+id = "s8"
+entry = "layer.luau"
+layer = "top"
+anchors = ["top", "bottom", "left", "right"]
+exclusive_zone = -1
+keyboard = "none"
+click_through = false

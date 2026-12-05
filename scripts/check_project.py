@@ -2,16 +2,14 @@
 """Validate the reviewed public source set, metadata and selected security rules."""
 from __future__ import annotations
 
-import hashlib
 import json
 from pathlib import Path
 import re
 import subprocess
 import sys
 import tomllib
-import xml.etree.ElementTree as ET
 
-from project_files import PROJECT_FILES, ROOT
+from project_files import BINARY_FILES, PROJECT_FILES, ROOT
 
 SECRET_PATTERNS = (
     re.compile(r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----"),
@@ -31,6 +29,10 @@ def check_project() -> list[str]:
         data = source.read_bytes()
         if len(data) > 1024 * 1024:
             errors.append(f"Unexpectedly large publication file: {relative}")
+        if relative in BINARY_FILES:
+            if not (data[:4] == b"RIFF" and data[8:12] == b"WEBP") or len(data) > 512 * 1024:
+                errors.append(f"Thumbnail must be a WebP image under 512 KiB: {relative}")
+            continue
         try:
             text = data.decode("utf-8")
         except UnicodeDecodeError:
@@ -53,28 +55,15 @@ def check_project() -> list[str]:
                 errors.append(f"Catalog/manifest mismatch: {key}")
     if manifest["id"] != "magnus/screen-blackout" or not re.fullmatch(r"\d+\.\d+\.\d+", manifest["version"]):
         errors.append("Unexpected plugin identity or version")
-    if manifest["plugin_api"] != 34 or len(manifest["description"]) > 120:
+    if manifest["plugin_api"] != 43 or len(manifest["description"]) > 120:
         errors.append("Unexpected plugin API or catalog description length")
-    for entry_type in ["widget", "panel"]:
-        for entry in manifest[entry_type]:
+    for entry_type in ["service", "widget", "panel", "layer"]:
+        for entry in manifest.get(entry_type, []):
             path = ROOT / "screen-blackout" / entry["entry"]
             if not path.is_file() or str(path.relative_to(ROOT)) not in PROJECT_FILES:
                 errors.append(f"Missing entry script: {entry['entry']}")
     if (ROOT / "LICENSE").read_text() != (ROOT / "screen-blackout/LICENSE").read_text():
         errors.append("Repository and installed-plugin licences differ")
-    protocol = ROOT / "screen-blackout/wlr-layer-shell-unstable-v1.xml"
-    copyright_text = ET.parse(protocol).getroot().find("copyright").text
-    notices = (ROOT / "screen-blackout/THIRD_PARTY_NOTICES.md").read_text()
-    if " ".join(copyright_text.split()) not in " ".join(notices.split()):
-        errors.append("Vendored protocol permission notice is not fully preserved")
-    if hashlib.sha256(protocol.read_bytes()).hexdigest() not in notices:
-        errors.append("Vendored protocol checksum does not match its notice")
-    preview = ET.parse(ROOT / "assets/preview.svg").getroot()
-    for element in preview.iter():
-        if element.tag.rsplit("}", 1)[-1] in {"script", "foreignObject", "image"}:
-            errors.append("Preview must contain only original self-contained vector artwork")
-        if any(name.rsplit("}", 1)[-1] in {"href", "src"} for name in element.attrib):
-            errors.append("Preview must not load external content")
     workflow = (ROOT / ".github/workflows/ci.yml").read_text()
     references = re.findall(r"uses:\s*(\S+)", workflow)
     if not references or any(not re.fullmatch(r"actions/[A-Za-z0-9_-]+@[0-9a-f]{40}", value) for value in references):

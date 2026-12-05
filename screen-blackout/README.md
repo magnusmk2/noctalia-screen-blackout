@@ -1,77 +1,86 @@
 # Screen Blackout
 
-Right-click a display to keep it visible and black out the others. Right-click
-the same display again to restore every screen, including screens that were
-already blacked out before the focus action.
+Black out chosen monitors without turning them off. A blacked-out screen shows
+solid black over everything, including the bar, and ignores clicks and taps, while
+your other screens keep working. The displays stay connected and powered, so
+windows, workspaces and the monitor layout never move.
 
-Cover selected Hyprland monitors with a solid black input-shielding layer.
-The compact picker reflects the current monitor layout and keeps recovery
-controls above the blackout surfaces.
+Useful for an OLED you are not looking at, a second screen that distracts you
+during a film or a game, or hiding one screen while you share another.
 
-| Plugin | Value |
-| --- | --- |
-| ID | `magnus/screen-blackout` |
-| Bar entry | `magnus/screen-blackout:toggle` |
-| Panel entry | `magnus/screen-blackout:picker` |
-| Required Noctalia API | `34` |
-| Runtime commands | `python3`, `sleep`, and the Noctalia host |
+## Plugin
 
-## Requirements and installation
+| Field   | Value |
+| ------- | ----- |
+| ID      | `magnus/screen-blackout` |
+| Entries | Service: `service`; bar widget: `toggle`; panel: `picker`; layers (one per black screen): `s1`, `s2`, `s3`, `s4`, `s5`, `s6`, `s7`, `s8` |
 
-Requires Noctalia 5.3+, a Hyprland 0.55+ Lua-config session, Python 3.11+, Linux
-pidfd/signalfd support, and a locally built `blackout-layer` helper. Building
-requires Bash, a C compiler, pkg-config, wayland-scanner, Wayland client headers,
-and wayland-protocols. The helper uses layer-shell and stable viewporter.
+## Requirements
 
-Use the repository's `install.sh`, which builds and installs a per-user copy.
-A remote Git source does not build the native helper automatically. Full build,
-install, uninstall, privacy and recovery instructions are in the repository
-[README](../README.md). This is an independent community project.
+| Command   | Needed               | What for                                                                                     |
+| --------- | -------------------- | -------------------------------------------------------------------------------------------- |
+| `sleep`   | Required             | Short delays: closing the hover picker, and not flashing the cursor setting between screens. |
+| `hyprctl` | Optional, Hyprland   | Hides the cursor over blacked-out screens. Without it, or on another compositor, the screens still black out and block input, but the cursor stays visible. |
+
+Noctalia 5.6 or newer. The black screens are drawn by Noctalia itself, so there is
+nothing to build and no helper runs in the background.
 
 ## Usage
 
-Enable `magnus/screen-blackout` and add `magnus/screen-blackout:toggle` to a bar.
-Hover the bar icon, then move into the picker. Left-click a display to toggle
-it. Right-click a display to black out the others; right-click the same display
-again to restore the previous state. Batch controls cover or restore all outputs.
+Add the `toggle` widget to your bar. Rest the pointer on it (or click it) to open
+the picker: a map of your screens laid out as they are arranged.
 
-The panel can also be opened with:
+- **Click** a screen to black it out, and click it again to show it.
+- **Right-click** a screen to keep only that one visible and black out the rest.
+  Right-click it again to show every screen, including ones that were already black.
+- **Black out all** / **Restore all** act on every screen.
+
+The picker always stays above the black screens, so you can reach it even when
+every screen is black. Clicking the bar button while the picker is open from a
+hover pins it open.
+
+### Keyboard shortcuts (IPC)
 
 ```sh
 noctalia msg panel-toggle magnus/screen-blackout:picker
+noctalia msg plugin magnus/screen-blackout:service all toggle            # the focused screen
+noctalia msg plugin magnus/screen-blackout:service all toggle DP-1
+noctalia msg plugin magnus/screen-blackout:service all blackout-others   # keep the focused screen
+noctalia msg plugin magnus/screen-blackout:service all blackout-all
+noctalia msg plugin magnus/screen-blackout:service all restore-all
 ```
 
-Configure a separate recovery shortcut before blanking all displays. For a
-default per-user install, the recovery command is:
+`blackout` and `restore` take a monitor name too. Hyprland example (Lua config):
 
-```sh
-python3 ~/.local/share/noctalia/plugins/magnus-screen-blackout/blackout.py restore-all
+```lua
+hl.bind("SUPER + F12", hl.dsp.exec_cmd("noctalia msg panel-toggle magnus/screen-blackout:picker"))
+hl.bind("SUPER + SHIFT + F12", hl.dsp.exec_cmd("noctalia msg plugin magnus/screen-blackout:service all restore-all"))
 ```
 
-## Behavior and diagnostics
+Bind `restore-all` to a key: it is the quickest way back if you black out every screen.
 
-The overlay shields underlying apps from pointer/touch input and does not take
-keyboard focus. It keeps displays powered and connected. The cursor hides
-after one second of inactivity over a blacked-out output and retains the user's
-prior inactivity timeout over visible outputs. Use a session locker for access
-control and authentication.
+## Settings
 
-Only local Wayland/Hyprland Unix sockets are used; there is no telemetry or
-internet access. Runtime PID/state files and logs are under
-`$XDG_RUNTIME_DIR/noctalia-screen-blackout/`. Do not publish complete logs or
-configuration files without reviewing and redacting them.
+- **Open on hover** (on): open the picker when the pointer rests on the bar button.
+- **Hide the cursor over blacked-out screens** (on, Hyprland only): the cursor hides
+  after one second without movement while it is over a black screen, and comes back
+  when it moves. Hyprland has no per-monitor setting, so the plugin sets
+  `cursor:inactive_timeout` only while the pointer is on a black screen and puts your
+  value back when it leaves, when everything is restored, or when the plugin stops.
+  Your original value is saved in the plugin's data folder first, so it is restored
+  even after a crash.
+- **Double-click to restore** (off): double-clicking a black screen shows it again.
 
-The helper submits one opaque pixel scaled to the full output and waits for
-Wayland/shutdown events. The Python watcher checks cursor position every 200 ms
-and geometry every second without launching polling subprocesses.
+## Recovery and limits
 
-Run this plugin's regression checks from its directory:
+- Blackouts end when the plugin is disabled or Noctalia exits, and are not
+  remembered across restarts. A screen that is unplugged drops out of the blackout.
+- Up to eight screens can be black at once.
+- On Hyprland, a fullscreen window is drawn above the black layer, like above the bar.
+- Mirrored outputs are shown as separate tiles in the picker.
 
-```sh
-python3 -B -m unittest discover -s tests -v
-```
+## Privacy
 
-## Licence
-
-Original code uses the included [MIT licence](LICENSE). Protocol copyright and
-permission terms are retained in [third-party notices](THIRD_PARTY_NOTICES.md).
+No network access. The plugin runs `sleep`, and `hyprctl` on Hyprland. It writes one
+small file, `cursor.json` in its data folder, only while it has changed your cursor
+timeout.

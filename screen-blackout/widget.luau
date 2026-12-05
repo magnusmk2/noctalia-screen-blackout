@@ -1,72 +1,76 @@
-local PANEL_ID = "magnus/screen-blackout:picker"
-local hoverActive = noctalia.state.get("hover.active") == true
+--!nonstrict
+-- Bar button: opens the picker on hover (or click) and shows whether any
+-- screen is blacked out.
 
-local function render_widget()
+local PANEL_ID = "magnus/screen-blackout:picker"
+local MODEL_KEY = "blackout.model"
+
+local hovered = false
+local activeCount = 0
+
+local function countActive(value)
+  return type(value) == "table" and type(value.active) == "table" and #value.active or 0
+end
+
+local function render()
   local layout = barWidget.isVertical() and ui.column or ui.row
   barWidget.render(layout({
     width = 24,
     height = 24,
-    fill = hoverActive and "primary/0.16" or "surface/0",
+    fill = hovered and "primary/0.16" or "surface/0",
     radius = 8,
     align = "center",
     justify = "center",
   }, {
-    ui.glyph({ name = "monitor", size = 14 }),
+    ui.glyph({
+      name = activeCount > 0 and "device-desktop-off" or "device-desktop",
+      size = 14,
+      color = activeCount > 0 and "primary" or "on_surface",
+    }),
   }))
-  barWidget.setTooltip("Hover to select monitors to black out")
+  barWidget.setTooltip(activeCount > 0
+    and noctalia.trp("widget.tooltip_active", activeCount, { count = activeCount })
+    or noctalia.tr("widget.tooltip"))
 end
 
-local function set_hover_active(active)
-  if hoverActive == active then return end
-  hoverActive = active
-  noctalia.state.set("hover.active", active)
-  render_widget()
+local function openPanel()
+  if not noctalia.state.get("blackout.hover.opened") then
+    noctalia.state.set("blackout.hover.opened", true)
+    -- Called from the bar widget so Noctalia anchors the floating panel here.
+    noctalia.togglePanel(PANEL_ID)
+  end
 end
 
-noctalia.state.watch("hover.active", function(value)
-  local active = value == true
-  if hoverActive ~= active then
-    hoverActive = active
-    render_widget()
+noctalia.state.watch(MODEL_KEY, function(value)
+  local count = countActive(value)
+  if count ~= activeCount then
+    activeCount = count
+    render()
   end
 end)
-
-local function schedule_close()
-  noctalia.runAsync({ "sleep", "0.25" }, function()
-    if noctalia.state.get("hover.button") or noctalia.state.get("hover.panel") then
-      return
-    end
-    set_hover_active(false)
-    if noctalia.state.get("hover.open") then
-      noctalia.state.set("hover.open", false)
-      noctalia.runAsync({ "noctalia", "msg", "panel-close", PANEL_ID })
-    end
-  end)
-end
+activeCount = countActive(noctalia.state.get(MODEL_KEY))
 
 function update()
-  render_widget()
+  render()
+end
+
+function onClick()
+  if noctalia.state.get("blackout.hover.opened") then
+    -- Opened by hover: a click pins it, so moving away no longer closes it.
+    noctalia.state.set("blackout.hover.opened", false)
+    return
+  end
+  noctalia.togglePanel(PANEL_ID)
 end
 
 function onHover(entered)
+  hovered = entered
+  noctalia.state.set("blackout.hover.button", entered)
+  render()
   if entered then
-    noctalia.state.set("hover.button", true)
-    set_hover_active(true)
-    if not noctalia.state.get("hover.open") then
-      noctalia.state.set("hover.open", true)
-      -- Called from the bar widget so Noctalia can anchor the floating panel here.
-      noctalia.togglePanel(PANEL_ID)
-    end
+    if noctalia.getConfig("open_on_hover") ~= false then openPanel() end
   else
-    noctalia.state.set("hover.button", false)
-    schedule_close()
-  end
-end
-
-function onExit(_signal, reason)
-  if reason == "disable" or reason == "uninstall" or reason == "shutdown" then
-    noctalia.runAsync({
-      "python3", (noctalia.pluginDir() or "") .. "/blackout.py", "restore-all",
-    })
+    -- The panel decides whether to close: the pointer may be moving onto it.
+    noctalia.state.set("blackout.hover.close", noctalia.nowMs())
   end
 end

@@ -1,5 +1,34 @@
 # Changelog
 
+## 2.0.0 — native Noctalia layers
+
+Rebuilt on Noctalia's plugin API; nothing is compiled and nothing runs in the
+background.
+
+- **Black screens are Noctalia `[[layer]]` surfaces**, one per screen, replacing
+  the native C helper, its build step and the vendored layer-shell protocol.
+  Disabling the plugin or quitting Noctalia removes them; they do not come back
+  when it starts again.
+- **Cursor hiding is event-driven:** the black layer reports when the pointer
+  enters or leaves, replacing the Python watcher that polled Hyprland every 200 ms.
+  The original timeout is saved to disk first, so it is restored even after a crash.
+- **Works on any compositor Noctalia supports.** Monitors come from Noctalia, not
+  Hyprland; only cursor hiding needs Hyprland.
+- **IPC commands for shortcuts:** `toggle`, `blackout`, `restore`,
+  `blackout-others` (each with a monitor name, or the focused screen) and
+  `blackout-all` / `restore-all`. **Breaking:** `blackout.py` is gone; change a
+  `restore-all` binding to `noctalia msg plugin magnus/screen-blackout:service all restore-all`.
+- **Picker:** Noctalia's panel style, a map that also draws stacked and rotated
+  screens, a status line on each screen, and a bar icon that shows when a screen is
+  black. Clicking the bar button pins a hover-opened picker.
+- **Settings:** open on hover, hide the cursor, and double-click a black screen to
+  show it again (off by default).
+- A screen that is unplugged drops out of the blackout.
+- `plugin_api` 43, translations in `translations/en.json`, store thumbnail and
+  README sections; passes the official validator's community profile.
+- Tests: pure rules in `core.luau` with unit tests, and a disposable two-screen
+  desktop in `tests/container/` for click-through checks.
+
 ## 1.4.14 — match the Startup Manager panel frame
 
 - Apply the Startup Manager's rounded surface and outline to the Screen

@@ -1,4 +1,4 @@
-name: Validate and build
+name: Validate
 
 on:
   push:
@@ -34,22 +34,23 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - name: Install build requirements
+      - name: Install Luau 0.748 and ShellCheck
         run: |
           sudo apt-get update
-          sudo apt-get install --no-install-recommends build-essential pkg-config libwayland-dev wayland-protocols shellcheck
+          sudo apt-get install --no-install-recommends shellcheck
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/luau.zip" \
+            https://github.com/luau-lang/luau/releases/download/0.748/luau-ubuntu.zip
+          echo "e6905c04dbccaeff54ca4986b0017f125db5aa301bcb34d0446355cbfee5bc83  $RUNNER_TEMP/luau.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/luau.zip" -d "$RUNNER_TEMP/luau"
+          echo "$RUNNER_TEMP/luau" >> "$GITHUB_PATH"
       - name: Check publication files
         run: |
           python -B scripts/check_project.py
           git diff --check
-          shellcheck install.sh screen-blackout/build-helper.sh
-      - name: Run regression checks
+          shellcheck install.sh tests/container/*.sh
+      - name: Run tests
         run: |
-          python -B -m unittest discover -s screen-blackout/tests -v
+          (cd screen-blackout && luau tests/core_test.luau && luau-analyze --mode=strict core.luau)
           python -B -m unittest discover -s tests -v
-      - name: Build helper with warnings treated as errors
-        env:
-          CFLAGS: -Werror -fanalyzer
-        run: screen-blackout/build-helper.sh
       - name: Build reproducible source release
         run: python -B scripts/release.py

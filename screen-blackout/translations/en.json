@@ -1,0 +1,45 @@
+{
+  "title": "Screen Blackout",
+  "panel": {
+    "blackout_all": "Black out all",
+    "restore_all": "Restore all",
+    "hint": "Click a screen to black it out. Right-click to keep only that screen visible.",
+    "no_monitors": "No monitors found.",
+    "mirrored": "Mirrored monitors are shown side by side."
+  },
+  "tile": {
+    "black": "Blacked out",
+    "visible": "Visible",
+    "kept": "Kept visible",
+    "tooltip_visible": "{monitor}: visible. Click to black out; right-click to black out every other screen.",
+    "tooltip_black": "{monitor}: blacked out. Click to show it again.",
+    "tooltip_kept": "{monitor}: kept visible. Right-click again to restore every screen."
+  },
+  "widget": {
+    "tooltip": "Screen Blackout",
+    "tooltip_active": {
+      "one": "Screen Blackout: {count} screen blacked out",
+      "other": "Screen Blackout: {count} screens blacked out"
+    }
+  },
+  "errors": {
+    "invalid_monitor": "\"{monitor}\" is not a monitor name.",
+    "not_connected": "Monitor {monitor} is not connected.",
+    "too_many": "At most 8 screens can be blacked out at once.",
+    "unknown_action": "Unknown command."
+  },
+  "settings": {
+    "open_on_hover": {
+      "label": "Open on hover",
+      "description": "Open the picker when the pointer rests on the bar button. Clicking the button always opens it."
+    },
+    "hide_cursor": {
+      "label": "Hide the cursor over blacked-out screens",
+      "description": "Hyprland only. While the pointer is over a blacked-out screen it hides after one second without movement."
+    },
+    "double_click_restore": {
+      "label": "Double-click to restore",
+      "description": "Double-clicking a blacked-out screen shows it again. Off by default so stray clicks never reveal a screen."
+    }
+  }
+}

@@ -1,11 +1,11 @@
 [[plugin]]
 id = "magnus/screen-blackout"
 name = "Screen Blackout"
-version = "1.4.14"
+version = "2.0.0"
 author = "magnus"
 license = "MIT"
-icon = "monitor"
-description = "Black out selected Hyprland displays from a monitor map, with input shielding and cursor hiding."
-plugin_api = 34
-tags = ["bar", "panel", "utility", "hyprland"]
-dependencies = ["python3", "sleep"]
+icon = "device-desktop-off"
+description = "Black out chosen monitors from a map of your screens, with input shielding and cursor hiding."
+plugin_api = 43
+tags = ["bar", "panel", "utility"]
+dependencies = ["sleep"]
