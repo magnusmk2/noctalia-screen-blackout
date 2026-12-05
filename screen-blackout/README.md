@@ -36,7 +36,7 @@ the picker: a map of your screens laid out as they are arranged.
 - **Black out all** / **Restore all** act on every screen.
 
 The picker always stays above the black screens, so you can reach it even when
-every screen is black. Clicking the bar button while the picker is open from a
+every screen is black. Over a black screen the cursor is the normal arrow. Clicking the bar button while the picker is open from a
 hover pins it open.
 
 ### Keyboard shortcuts (IPC)
@@ -76,7 +76,8 @@ Bind `restore-all` to a key: it is the quickest way back if you black out every 
 - Blackouts end when the plugin is disabled or Noctalia exits, and are not
   remembered across restarts. A screen that is unplugged drops out of the blackout.
 - Up to eight screens can be black at once.
-- On Hyprland, a fullscreen window is drawn above the black layer, like above the bar.
+- Black screens cover fullscreen windows too. If the picker's own screen goes black
+  while it is open, the picker briefly closes and reopens so it stays on top.
 - Mirrored outputs are shown as separate tiles in the picker.
 
 ## Privacy

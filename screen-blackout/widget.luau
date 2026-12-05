@@ -6,6 +6,8 @@ local PANEL_ID = "magnus/screen-blackout:picker"
 local MODEL_KEY = "blackout.model"
 
 local hovered = false
+-- barWidget.outputName() is nil inside state watches, so keep the last answer.
+local myOutput = nil
 local activeCount = 0
 
 local function countActive(value)
@@ -13,6 +15,7 @@ local function countActive(value)
 end
 
 local function render()
+  myOutput = barWidget.outputName() or myOutput
   local layout = barWidget.isVertical() and ui.column or ui.row
   barWidget.render(layout({
     width = 24,
@@ -33,13 +36,29 @@ local function render()
     or noctalia.tr("widget.tooltip"))
 end
 
+-- Called from the bar widget so Noctalia anchors the floating panel here. The
+-- picker learns which screen it is on from blackout.panel.output.
+local function togglePicker()
+  myOutput = barWidget.outputName() or myOutput
+  noctalia.state.set("blackout.panel.output", myOutput)
+  noctalia.togglePanel(PANEL_ID)
+end
+
 local function openPanel()
   if not noctalia.state.get("blackout.hover.opened") then
     noctalia.state.set("blackout.hover.opened", true)
-    -- Called from the bar widget so Noctalia anchors the floating panel here.
-    noctalia.togglePanel(PANEL_ID)
+    togglePicker()
   end
 end
+
+-- The picker asks the widget on its screen to reopen it after that screen went
+-- black, so it is drawn above the new black surface and stays anchored here.
+noctalia.state.watch("blackout.reraise", function(request)
+  if type(request) == "table" and request.output ~= nil and request.output == myOutput then
+    noctalia.state.set("blackout.reraise", nil)
+    togglePicker()
+  end
+end)
 
 noctalia.state.watch(MODEL_KEY, function(value)
   local count = countActive(value)
@@ -60,7 +79,7 @@ function onClick()
     noctalia.state.set("blackout.hover.opened", false)
     return
   end
-  noctalia.togglePanel(PANEL_ID)
+  togglePicker()
 end
 
 function onHover(entered)

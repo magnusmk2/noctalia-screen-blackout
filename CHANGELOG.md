@@ -5,7 +5,8 @@
 Rebuilt on Noctalia's plugin API; nothing is compiled and nothing runs in the
 background.
 
-- **Black screens are Noctalia `[[layer]]` surfaces**, one per screen, replacing
+- **Black screens are Noctalia `[[layer]]` surfaces** on the overlay layer, so they
+  also cover fullscreen windows, one per screen, replacing
   the native C helper, its build step and the vendored layer-shell protocol.
   Disabling the plugin or quitting Noctalia removes them; they do not come back
   when it starts again.
@@ -24,6 +25,9 @@ background.
 - **Settings:** open on hover, hide the cursor, and double-click a black screen to
   show it again (off by default).
 - A screen that is unplugged drops out of the blackout.
+- The cursor stays the normal arrow over a black screen (it only becomes clickable
+  with double-click restore on). If the picker's own screen goes black while it is
+  open, the picker reopens on top.
 - `plugin_api` 43, translations in `translations/en.json`, store thumbnail and
   README sections; passes the official validator's community profile.
 - Tests: pure rules in `core.luau` with unit tests, and a disposable two-screen

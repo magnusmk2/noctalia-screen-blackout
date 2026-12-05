@@ -103,8 +103,8 @@ delays and, on Hyprland, `hyprctl` to read and set `cursor:inactive_timeout`, on
 when the pointer moves onto or off a black screen. While it has changed that setting
 it keeps your original value in `cursor.json` in its data folder.
 
-Up to eight screens can be black at once. On Hyprland, fullscreen windows are drawn
-above the black layer, as they are above the bar. See [SECURITY.md](SECURITY.md) for
+Up to eight screens can be black at once. Black screens also cover fullscreen
+windows. See [SECURITY.md](SECURITY.md) for
 the trust model.
 
 ## Develop and test
