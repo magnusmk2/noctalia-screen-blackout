@@ -33,6 +33,10 @@
       "label": "Open on hover",
       "description": "Open the picker when the pointer rests on the bar button. Clicking the button always opens it."
     },
+    "open_from_edge": {
+      "label": "Open from the top edge of a black screen",
+      "description": "Rest the pointer at the top edge of a blacked-out screen to open the picker there."
+    },
     "hide_cursor": {
       "label": "Hide the cursor over blacked-out screens",
       "description": "Hyprland only. While the pointer is over a blacked-out screen it hides after one second without movement."

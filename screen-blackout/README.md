@@ -35,6 +35,10 @@ the picker: a map of your screens laid out as they are arranged.
   Right-click it again to show every screen, including ones that were already black.
 - **Black out all** / **Restore all** act on every screen.
 
+On a black screen, rest the pointer on its **top edge** for a moment: the picker opens
+right there, under the pointer, so you can change blackouts without reaching the
+(covered) bar. It closes when the pointer moves away.
+
 The picker always stays above the black screens, so you can reach it even when
 every screen is black. Over a black screen the cursor is the normal arrow. Clicking the bar button while the picker is open from a
 hover pins it open.
@@ -62,6 +66,8 @@ Bind `restore-all` to a key: it is the quickest way back if you black out every 
 ## Settings
 
 - **Open on hover** (on): open the picker when the pointer rests on the bar button.
+- **Open from the top edge of a black screen** (on): rest the pointer on the top edge
+  of a black screen to open the picker there.
 - **Hide the cursor over blacked-out screens** (on, Hyprland only): the cursor hides
   after one second without movement while it is over a black screen, and comes back
   when it moves. Hyprland has no per-monitor setting, so the plugin sets

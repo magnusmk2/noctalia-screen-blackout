@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 PLUGIN_FILES = (
     "plugin.toml", "README.md", "LICENSE", "thumbnail.webp", "translations/en.json",
-    "core.luau", "service.luau", "layer.luau", "widget.luau", "panel.luau",
+    "core.luau", "view.luau", "service.luau", "layer.luau", "widget.luau", "panel.luau",
     "tests/core_test.luau",
 )
 # The only binary file allowed in the publication set.

@@ -21,6 +21,7 @@ connected and powered, so windows, workspaces and the monitor layout never move.
 - Click a screen to black it out; right-click to keep only that screen visible,
   and right-click it again to show every screen.
 - **Black out all** and **Restore all**.
+- Rest the pointer on the top edge of a black screen to open the picker right there.
 - Blocks pointer and touch input on black screens; never takes keyboard focus.
 - The picker stays above the black screens, so it is reachable even when all
   screens are black.
