@@ -20,10 +20,8 @@ GitHub retains discretion over hosting and enforcement.
   covert persistence or remote command-and-control service. This review found
   none of the prohibited attack-support activity described in the
   [active malware or exploits policy](https://docs.github.com/en/site-policy/acceptable-use-policies/github-active-malware-or-exploits).
-- **Rights and licensing:** original project files have an MIT licence. The
-  separate layer-shell protocol notice is retained verbatim, and its checksum
-  is recorded. Generated binaries and protocol bindings are omitted from the
-  source package. GitHub recommends including a licence for open-source reuse;
+- **Rights and licensing:** all project files are original and MIT-licensed.
+  Since version 2.0.0 no third-party protocol files are vendored. GitHub recommends including a licence for open-source reuse;
   it does not require every public repository to use an open-source licence.
   See [licensing a repository](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository).
 - **AI tools:** this project does not generate synthetic media or promote the
@@ -36,13 +34,14 @@ GitHub retains discretion over hosting and enforcement.
 
 The release and installer use explicit file allowlists. Release metadata is
 normalized, with reproducible source archives and SHA-256 checksums. The
-publication check validates licence/notice presence, the protocol checksum,
-manifest/catalog agreement, file sizes, unexpected binaries/symlinks, known
+publication check validates licence presence, manifest/catalog agreement, file
+sizes, unexpected binaries/symlinks (only `thumbnail.webp` is allowed), known
 credential patterns and personal absolute home paths. Pattern scanning is
 supplementary; contributors must still review everything they publish.
 
-The only preview is original, self-contained vector artwork labelled as an
-illustration. It includes no captured desktop content or external assets.
+The only image, `screen-blackout/thumbnail.webp`, is a screenshot of the
+disposable test desktop in `tests/container/` (a fresh test user, Noctalia's
+default wallpaper and headless outputs), with no personal desktop content.
 The Git repository begins with this reviewed source set, without importing
 local session history, runtime state or installed build output.
 
@@ -59,36 +58,35 @@ Run from the repository root:
 
 ```sh
 python3 -B scripts/check_project.py
-python3 -B -m unittest discover -s screen-blackout/tests -v
+(cd screen-blackout && luau tests/core_test.luau && luau-analyze --mode=strict core.luau)
 python3 -B -m unittest discover -s tests -v
-CFLAGS="-Werror -fanalyzer" screen-blackout/build-helper.sh
 python3 -B scripts/release.py
 git diff --cached --check
 ```
 
-The tests use temporary data/runtime directories, simulated compositor replies,
-and local compilation. They do not alter the working desktop installation.
+The tests use temporary data directories and do not alter the working desktop
+installation. Interactive checks run in the container in `tests/container/`.
 The published workflow results are available in
 [GitHub Actions](https://github.com/magnusmk2/noctalia-screen-blackout/actions).
 
 ## Tagged releases
 
-Push a tag such as `v1.4.13` at a commit whose plugin manifest version matches
+Push a tag such as `v2.0.0` at a commit whose plugin manifest version matches
 the tag. The release workflow calls the validation workflow, builds the
 reproducible source archive and SHA-256 file, extracts that version's notes from
 `CHANGELOG.md`, and publishes the release assets. Build jobs use read-only
 repository access. Only the final job gets `contents: write`; it downloads
 artifacts and publishes them without checking out or executing repository code.
 
-For the 1.4.12 source set, all **20 runtime regression checks and nine
-packaging checks passed locally**. Packaging checks include build/install,
-guarded replacement and backup, uninstall, build-failure preservation,
-reproducible archives, and installation from an extracted source release.
-The native helper compiled with warnings treated as errors and GCC's analyzer.
-ShellCheck 0.11.0 passed; the local tool's official release checksum was verified.
-Workflow/issue-template YAML parsed successfully. The 32-file public allowlist,
-credential-pattern scan, attribution checks and staged whitespace check passed.
-This source review found no embedded credentials or private machine data.
+For the 2.0.0 source set (2026-12-05): 52 Luau rule checks, strict analysis of
+`core.luau`, and 10 packaging checks passed locally. Packaging checks cover
+install, guarded replacement and backup, upgrade from version 1 (its helpers are
+restored first), uninstall, failed-install preservation, reproducible archives
+and installation from an extracted source release. ShellCheck 0.11.0 passed
+(official release, checksum verified). `noctalia plugins lint` and the official
+validator's community profile passed. The 43-file allowlist, credential-pattern
+scan and whitespace check passed. No embedded credentials or private machine
+data were found.
 
 The public repository was published on **2026-10-27** at
 [magnusmk2/noctalia-screen-blackout](https://github.com/magnusmk2/noctalia-screen-blackout).
@@ -101,13 +99,13 @@ These settings do not imply GitHub approval of the project.
 
 The catalog and directory layout follow Noctalia's
 [source publishing guide](https://docs.noctalia.dev/noctalia/plugins/development/workflow/).
-The native helper still needs a local build, which is handled by the installer.
-A remote Git source alone cannot build it.
+Since version 2.0.0 nothing is compiled, so the repository also works as a
+remote Noctalia plugin source.
 
-The current [community store rules](https://github.com/noctalia-dev/community-plugins#what-a-plugin-is-allowed-to-be)
-reject external UI helpers. This version draws its black layer through a
-native Wayland helper, so a store submission needs an architectural change,
-such as using a suitable Noctalia-native layer API. This is a Noctalia store
-restriction and does not prevent independent GitHub source distribution.
+The [community store rules](https://github.com/noctalia-dev/community-plugins#what-a-plugin-is-allowed-to-be)
+reject external UI helpers. Versions 1.x drew their black layer with a native
+Wayland helper; version 2 uses Noctalia's own `[[layer]]` API instead, and its
+only subprocesses (`sleep`, and `hyprctl` on Hyprland) are non-UI helpers, which
+the rules allow when declared.
 No community-store submission or GitHub publication is performed by these
 preparation scripts.

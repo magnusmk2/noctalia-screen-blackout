@@ -52,7 +52,8 @@ class PackagingChecks(unittest.TestCase):
 
     def test_install_replace_backup_and_uninstall_in_isolated_root(self):
         destination = install.install(self.data)
-        self.assertTrue(os.access(destination / "blackout-layer", os.X_OK))
+        self.assertTrue((destination / "service.luau").is_file())
+        self.assertTrue((destination / "translations/en.json").is_file())
         self.assertEqual(tomllib.loads((destination / "plugin.toml").read_text())["id"], install.PLUGIN_ID)
         self.assertEqual({p.name for p in self.data.iterdir()}, {"plugins"})
         marker = destination / "local-marker.txt"
@@ -67,6 +68,18 @@ class PackagingChecks(unittest.TestCase):
         install.uninstall(self.data)
         self.assertFalse(destination.exists())
         self.assertTrue(backups[0].exists())
+
+    def test_upgrade_from_version_1_restores_its_helpers_first(self):
+        destination = self.data / "plugins" / install.DIRECTORY
+        destination.mkdir(parents=True)
+        (destination / "plugin.toml").write_text(f'id = "{install.PLUGIN_ID}"\n')
+        marker = self.root / "restored"
+        (destination / "blackout.py").write_text(
+            "import sys\nfrom pathlib import Path\n"
+            f"Path({str(marker)!r}).write_text(' '.join(sys.argv[1:]))\n")
+        install.install(self.data, replace=True)
+        self.assertEqual(marker.read_text(), "restore-all")
+        self.assertFalse((destination / "blackout.py").exists())
 
     def test_different_plugin_is_never_replaced_or_removed(self):
         destination = self.data / "plugins" / install.DIRECTORY
@@ -88,14 +101,14 @@ class PackagingChecks(unittest.TestCase):
                 action()
         self.assertTrue(outside.exists())
 
-    def test_build_failure_preserves_existing_installation(self):
+    def test_failed_install_preserves_existing_installation(self):
         destination = self.data / "plugins" / install.DIRECTORY
         destination.mkdir(parents=True)
         (destination / "plugin.toml").write_text(f'id = "{install.PLUGIN_ID}"\n')
         marker = destination / "sentinel"
         marker.write_text("do not lose this")
-        with patch.dict(os.environ, {"CC": "/bin/false"}):
-            with self.assertRaises(subprocess.CalledProcessError):
+        with patch.object(install, "PLUGIN_FILES", install.PLUGIN_FILES + ("missing.luau",)):
+            with self.assertRaises(ValueError):
                 install.install(self.data, replace=True)
         self.assertEqual(marker.read_text(), "do not lose this")
         self.assertFalse((self.data / "screen-blackout-backups").exists())
@@ -118,7 +131,7 @@ class PackagingChecks(unittest.TestCase):
                 self.assertFalse(member.issym())
                 self.assertEqual((member.uid, member.gid, member.mtime), (0, 0, 0))
                 self.assertNotIn("..", Path(member.name).parts)
-            for executable in ["install.sh", "screen-blackout/build-helper.sh"]:
+            for executable in ["install.sh", "tests/container/start.sh"]:
                 self.assertEqual(bundle.getmember(f"{prefix}/{executable}").mode, 0o755)
 
     def test_release_refuses_symlinked_source(self):
@@ -140,7 +153,7 @@ class PackagingChecks(unittest.TestCase):
         project = next(unpacked.iterdir())
         subprocess.run([sys.executable, "-B", str(project / "scripts/check_project.py")], check=True, capture_output=True)
         subprocess.run([sys.executable, "-B", str(project / "scripts/install.py"), "--data-home", str(self.data)], check=True, capture_output=True)
-        self.assertTrue(os.access(self.data / "plugins" / install.DIRECTORY / "blackout-layer", os.X_OK))
+        self.assertTrue((self.data / "plugins" / install.DIRECTORY / "thumbnail.webp").is_file())
         subprocess.run([sys.executable, "-B", str(project / "scripts/install.py"), "--data-home", str(self.data), "--uninstall"], check=True, capture_output=True)
         self.assertFalse((self.data / "plugins" / install.DIRECTORY).exists())
 

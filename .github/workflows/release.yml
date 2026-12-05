@@ -33,10 +33,6 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
-      - name: Install build requirements
-        run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends build-essential pkg-config libwayland-dev wayland-protocols shellcheck
       - name: Build archive and release notes
         env:
           RELEASE_TAG: ${{ github.ref_name }}
@@ -52,8 +48,6 @@ jobs:
               raise SystemExit(f"Tag {tag} does not match plugin version {version}")
           PY
           python3 -B scripts/check_project.py
-          shellcheck install.sh screen-blackout/build-helper.sh
-          CFLAGS="-Werror -fanalyzer" screen-blackout/build-helper.sh
           python3 -B scripts/release.py
           archive="dist/noctalia-screen-blackout-${RELEASE_TAG#v}.tar.gz"
           (
@@ -82,8 +76,8 @@ jobs:
           notes += (
               "\n\n## Install\n\n"
               f"Download and extract `noctalia-screen-blackout-{version}.tar.gz`, "
-              "then run `./install.sh` from the extracted directory. The installer "
-              "builds the native helper locally. See the included README for requirements.\n"
+              "then run `./install.sh` from the extracted directory. Nothing is "
+              "compiled. See the included README for requirements.\n"
           )
           Path("dist/RELEASE_NOTES.md").write_text(notes)
           PY

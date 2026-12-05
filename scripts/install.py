@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build and install a per-user copy without editing Noctalia or Hyprland config."""
+"""Install a per-user copy without editing Noctalia or Hyprland config."""
 from __future__ import annotations
 
 import argparse
@@ -41,10 +41,13 @@ def check_owned_install(destination: Path) -> None:
 
 
 def restore_installed(destination: Path) -> None:
+    """Stop any version 1 helper before its files move. Version 2 draws its black
+    screens inside Noctalia, which removes them itself when the plugin goes away."""
     script = destination / "blackout.py"
-    if script.is_symlink() or not script.is_file():
-        raise ValueError("The installed recovery helper is missing or symlinked")
-    subprocess.run([sys.executable, "-B", str(script), "restore-all"], check=True, timeout=15)
+    if script.is_symlink():
+        raise ValueError("The installed recovery helper is symlinked")
+    if script.is_file():
+        subprocess.run([sys.executable, "-B", str(script), "restore-all"], check=True, timeout=15)
 
 
 def install(data_home: Path, *, replace: bool = False) -> Path:
@@ -67,7 +70,6 @@ def install(data_home: Path, *, replace: bool = False) -> Path:
             target = staged / name
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, target)
-        subprocess.run(["bash", str(staged / "build-helper.sh")], check=True)
         if exists:
             restore_installed(destination)
             suffix = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
